@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ABG Analyzer – ΔAG / ΔHCO₃ + Urine Gap Calculator</title>
+<style>
+:root {
+--bg: #f4f7fc;
+--card-bg: #f9fbfe;
+--white: #fff;
+--text: #1a2634;
+--text-light: #4a6a8a;
+--text-muted: #6a8aaa;
+--border: #e6edf6;
+--border-light: #eef3f9;
+--primary: #1a5c9e;
+--primary-light: #dce8f5;
+--primary-bg: #e7edf6;
+--danger: #c0392b;
+--danger-bg: #fdf2f0;
+--danger-light: #fde8e5;
+--success: #1f8b4c;
+--success-bg: #f0f8f2;
+--success-light: #e4f4e9;
+--warning: #d48c2c;
+--warning-bg: #fdf7ed;
+--warning-light: #fdf3e0;
+--purple: #7b3fa3;
+--purple-bg: #f8f0fc;
+--teal: #0d9488;
+--teal-bg: #f0fdfa;
+--radius-lg: 20px;
+--radius-md: 14px;
+--radius-sm: 12px;
+--shadow: 0 20px 60px rgba(0, 20, 40, 0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+background:var(--bg);color:var(--text);padding:24px 16px;min-height:100vh;
+display:flex;justify-content:center;align-items:flex-start;line-height:1.5;
+-webkit-font-smoothing:antialiased;
+}
+.app{max-width:1150px;width:100%;background:var(--white);border-radius:32px;box-shadow:var(--shadow);padding:32px 28px 40px;transition:all 0.2s}
+@media(max-width:640px){.app{padding:20px 14px 28px;border-radius:20px}body{padding:12px 8px}}
+.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;margin-bottom:28px;border-bottom:2px solid var(--border-light);padding-bottom:20px}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-icon{background:var(--primary);color:#fff;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;flex-shrink:0}
+.header h1{font-size:24px;font-weight:700;letter-spacing:-0.3px;color:#0b2a4a}
+.header h1 span{font-weight:400;color:#4b6a8b;font-size:18px}
+.header-badge{background:var(--primary-bg);color:var(--primary);font-size:13px;font-weight:600;padding:6px 16px;border-radius:40px;letter-spacing:0.2px}
+.grid-2col{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;margin-top:6px}
+@media(max-width:820px){.grid-2col{grid-template-columns:1fr;gap:24px}}
+.card{background:var(--card-bg);border-radius:var(--radius-lg);padding:22px 22px 26px;border:1px solid var(--border);transition:border-color 0.2s}
+.card-title{font-size:16px;font-weight:600;color:#1a3a5c;margin-bottom:18px;display:flex;align-items:center;gap:10px;letter-spacing:-0.2px}
+.card-title .badge{font-size:12px;font-weight:500;background:#dce6f0;color:#1a4a7a;padding:2px 12px;border-radius:30px}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:6px}
+.input-row.three{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:480px){.input-row,.input-row.three{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:13px;font-weight:500;color:#2a4a6a;letter-spacing:0.2px}
+.field label small{font-weight:400;color:var(--text-muted);font-size:11px}
+.field input{padding:10px 12px;border:1.5px solid #d6e0ea;border-radius:var(--radius-sm);font-size:15px;font-weight:500;background:var(--white);color:#0a1a2a;transition:border-color 0.2s,box-shadow 0.2s;width:100%;outline:none;font-family:inherit}
+.field input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,92,158,0.15)}
+.field input::placeholder{color:#aabacd;font-weight:400;font-size:13px}
+.field .unit{font-size:12px;color:#7a9abb;margin-top:2px}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{padding:11px 24px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:7px;font-family:inherit;letter-spacing:0.1px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#0f4a82;transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,92,158,0.25)}
+.btn-secondary{background:var(--primary-bg);color:#1a3a5c}
+.btn-secondary:hover{background:#d4dfec}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#16733e;transform:translateY(-1px);box-shadow:0 6px 20px rgba(31,139,76,0.25)}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-purple:hover{background:#6a2f8a;transform:translateY(-1px)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:#0a7a6e;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid #d6e0ea}
+.btn-outline:hover{background:#f0f5fc;border-color:var(--primary)}
+.results-panel{margin-top:28px;border-top:2px solid var(--border-light);padding-top:24px}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.result-item{background:#f2f6fb;border-radius:var(--radius-md);padding:14px 16px;border-left:4px solid #8aabca;transition:all 0.25s}
+.result-item .label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-light)}
+.result-item .value{font-size:22px;font-weight:700;color:#0a1a2a;margin-top:2px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.result-item .value .unit{font-size:14px;font-weight:400;color:var(--text-muted)}
+.result-item .note{font-size:11px;color:var(--text-light);margin-top:4px;line-height:1.4}
+.result-item.danger{border-left-color:var(--danger);background:var(--danger-bg)}.result-item.danger .value{color:#b03a2e}
+.result-item.success{border-left-color:var(--success);background:var(--success-bg)}.result-item.success .value{color:#1a7a3e}
+.result-item.warning{border-left-color:var(--warning);background:var(--warning-bg)}.result-item.warning .value{color:#b07620}
+.result-item.neutral{border-left-color:#6a8aaa;background:#f8fafc}
+.result-item.purple{border-left-color:var(--purple);background:var(--purple-bg)}
+.result-item.teal{border-left-color:var(--teal);background:var(--teal-bg)}
+.interpretation{background:#f2f6fb;border-radius:18px;padding:20px 22px;margin-top:6px}
+.interpretation h3{font-size:16px;font-weight:600;color:#0a2a4a;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.interpretation .section-title{font-size:14px;font-weight:600;color:#1a3a5c;margin:14px 0 6px;padding-top:10px;border-top:1px dashed #d6e0ea}
+.interpretation .section-title:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.interpretation p{font-size:14px;line-height:1.7;color:#1a3a5a;margin-bottom:6px}
+.interpretation ul{list-style:none;padding:0;margin-top:8px}
+.interpretation ul li{font-size:14px;line-height:1.6;padding:5px 0 5px 26px;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%231a5c9e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>') left center no-repeat;background-size:16px;color:#1a3a5a}
+.tag{display:inline-block;padding:2px 14px;border-radius:30px;font-size:13px;font-weight:600;margin-right:6px;margin-bottom:2px}
+.tag-red{background:var(--danger-light);color:#b03a2e}.tag-green{background:var(--success-light);color:#1a7a3e}
+.tag-yellow{background:var(--warning-light);color:#b07620}.tag-blue{background:#dce8f5;color:var(--primary)}
+.tag-purple{background:#f0e0f8;color:var(--purple)}.tag-teal{background:#d0f8f2;color:var(--teal)}
+.tag-gray{background:#e8edf3;color:#3a5a7a}
+.ratio-bar-wrap{margin-top:12px;background:#fff;border-radius:var(--radius-md);padding:14px 16px;border:1px solid var(--border)}
+.ratio-bar-label{font-size:12px;font-weight:600;color:var(--text-light);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px}
+.ratio-bar{position:relative;height:10px;border-radius:10px;background:linear-gradient(to right,#6a8aaa 0%,#6a8aaa 10%,#d48c2c 10%,#d48c2c 20%,#1f8b4c 20%,#1f8b4c 30%,#c0392b 30%,#c0392b 50%,#c0392b 50%,#c0392b 100%);margin:8px 0 4px}
+.ratio-marker{position:absolute;top:-6px;width:22px;height:22px;background:#0a1a2a;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,0.3);transform:translateX(-50%);transition:left 0.4s cubic-bezier(0.25,0.8,0.25,1.2);z-index:2}
+.ratio-ticks{display:flex;font-size:10px;color:var(--text-muted);margin-top:2px}
+.ratio-ticks span{text-align:center}
+.ratio-ticks span:nth-child(1){flex:0.8}.ratio-ticks span:nth-child(2){flex:0.8}.ratio-ticks span:nth-child(3){flex:0.8}.ratio-ticks span:nth-child(4){flex:0.8}.ratio-ticks span:nth-child(5){flex:1.6}.ratio-ticks span:nth-child(6){flex:2}
+.dd-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;background:#fff;border-radius:var(--radius-md);overflow:hidden}
+.dd-table th{background:#dce8f5;color:#0a2a4a;font-weight:600;padding:10px 14px;text-align:left}
+.dd-table td{padding:10px 14px;border-bottom:1px solid var(--border-light);color:#1a3a5a}
+.dd-table tr:last-child td{border-bottom:none}
+.dd-table .current{background:#f0f6fe;font-weight:600}
+.dd-table .highlight-row{background:#fffdf0;font-weight:700;color:#0a1a2a}
+/* Enhanced precision table */
+.precision-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;background:#fff;border-radius:var(--radius-md);overflow:hidden;border:2px solid var(--primary)}
+.precision-table th{background:var(--primary);color:#fff;font-weight:600;padding:12px 14px;text-align:left;font-size:13px}
+.precision-table td{padding:10px 14px;border-bottom:1px solid var(--border-light);color:#1a3a5a}
+.precision-table tr:nth-child(even) td{background:#f8fafc}
+.precision-table .highlight-row{background:#fffdf0!important;font-weight:700;color:#0a1a2a;border-left:4px solid var(--primary)}
+.precision-table .section-header td{background:#e7edf6;font-weight:700;color:#0a2a4a;font-size:13px;padding:10px 14px}
+.urine-card{background:var(--teal-bg);border-radius:var(--radius-lg);padding:20px 22px;margin-top:16px;border:2px solid var(--teal)}
+.urine-card h3{font-size:15px;font-weight:600;color:var(--teal);margin-bottom:12px}
+.urine-card .formula-box{background:#fff;border-radius:var(--radius-sm);padding:10px 14px;font-family:monospace;font-size:13px;margin:8px 0}
+.footer{margin-top:30px;font-size:13px;color:var(--text-muted);text-align:center;border-top:1px solid var(--border-light);padding-top:20px;letter-spacing:0.2px}
+.footer a{color:var(--primary);text-decoration:none;font-weight:500}
+.tip-box{margin-top:14px;font-size:13px;color:#5a7a9a;background:#f0f5fc;padding:10px 14px;border-radius:var(--radius-sm);line-height:1.6}
+.pattern-card{background:#fff;border-radius:var(--radius-md);padding:16px 18px;margin:8px 0;border:1px solid var(--border)}
+.pattern-card.critical{border-color:var(--danger);background:var(--danger-bg)}
+.pattern-card.warning{border-color:var(--warning);background:var(--warning-bg)}
+.urine-result{padding:12px 16px;border-radius:var(--radius-sm);margin:8px 0;font-size:14px;line-height:1.6}
+.urine-result.red{background:var(--danger-bg);border:2px solid var(--danger)}
+.urine-result.green{background:var(--success-bg);border:2px solid var(--success)}
+.urine-result.orange{background:var(--warning-bg);border:2px solid var(--warning)}
+.compensation-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border-radius:var(--radius-md);overflow:hidden}
+.compensation-table th{background:#e7edf6;color:#0a2a4a;font-weight:600;padding:8px 10px;text-align:left;font-size:11px}
+.compensation-table td{padding:8px 10px;border-bottom:1px solid var(--border-light);color:#1a3a5a;font-size:11px}
+.compensation-table tr:last-child td{border-bottom:none}
+.negative-ratio-alert{background:linear-gradient(135deg,#fdf2f0,#fde8e5);border:3px solid var(--danger);border-radius:var(--radius-lg);padding:20px 22px;margin:16px 0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,0.4)}50%{box-shadow:0 0 0 12px rgba(192,57,43,0)}}
+@media(max-width:480px){.header h1{font-size:19px}.header h1 span{font-size:15px}.result-item .value{font-size:19px}.btn{padding:9px 16px;font-size:13px}.interpretation{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="header">
+<div class="header-left"><div class="header-icon">ABG</div><h1>Delta–Delta <span>Analyzer</span></h1></div>
+<div class="header-badge">ΔAG/ΔHCO₃ · Compensation · Urine Gaps</div>
+</header>
+<div class="grid-2col">
+<div class="card">
+<div class="card-title">📋 Enter Serum Values <span class="badge">ABG + Electrolytes</span></div>
+<div class="input-row">
+<div class="field"><label for="ph">pH</label><input type="number" id="ph" step="0.01" value="7.35" placeholder="7.35–7.45"><span class="unit">units</span></div>
+<div class="field"><label for="pco2">pCO₂ <small>(mmHg)</small></label><input type="number" id="pco2" step="1" value="40" placeholder="35–45"><span class="unit">mmHg</span></div>
+</div>
+<div class="input-row">
+<div class="field"><label for="hco3">HCO₃⁻ <small>(mEq/L)</small></label><input type="number" id="hco3" step="0.1" value="20" placeholder="22–26"><span class="unit">mEq/L</span></div>
+<div class="field"><label for="na">Na⁺ <small>(mEq/L)</small></label><input type="number" id="na" step="1" value="138" placeholder="135–145"><span class="unit">mEq/L</span></div>
+</div>
+<div class="input-row">
+<div class="field"><label for="cl">Cl⁻ <small>(mEq/L)</small></label><input type="number" id="cl" step="1" value="112" placeholder="98–106"><span class="unit">mEq/L</span></div>
+<div class="field"><label for="albumin">Albumin <small>(g/dL)</small></label><input type="number" id="albumin" step="0.1" value="4.0" placeholder="3.5–5.0"><span class="unit">g/dL</span></div>
+</div>
+<div class="btn-group">
+<button class="btn btn-primary" id="analyzeBtn">🔬 Analyze</button>
+<button class="btn btn-secondary" id="resetBtn">↺ Reset</button>
+<button class="btn btn-success" id="exampleDKA">📊 DKA (pure)</button>
+<button class="btn btn-purple" id="exampleMixed">🔀 DKA + NAGMA</button>
+<button class="btn btn-outline" id="exampleNAGMA">🔵 Pure NAGMA</button>
+<button class="btn btn-outline" id="exampleMasked">🎭 Masked HAGMA</button>
+<button class="btn btn-teal" id="exampleRespAlk">🫁 Resp Alkalosis</button>
+<button class="btn btn-outline" id="exampleMetAlk">⬆️ Metabolic Alkalosis</button>
+<button class="btn btn-outline" id="exampleNegRatio">➖ Negative Δ/Δ</button>
+</div>
+<div class="tip-box"><strong>💡 Key Formulas:</strong> ΔAG = AG − 12 · ΔHCO₃ = 24 − HCO₃⁻ · Winter's: pCO₂ = 1.5×HCO₃ + 8 ± 2<br><span style="font-size:11px;color:#7a9abb">Corrected AG = AG + 2.5 × (4 − Albumin). Pure NAGMA typically drops HCO₃⁻ to 12–14 mEq/L.<br>Metabolic Alkalosis: Expected pCO₂ = 0.7×(HCO₃⁻) + 20 ± 2 or HCO₃⁻ + 15 mmHg<br><strong style="color:#c0392b">⚠️ Negative ΔAG/ΔHCO₃ = Metabolic Alkalosis DOMINANT over HAGMA</strong></span></div>
+</div>
+<div class="card" id="quickCard">
+<div class="card-title">📊 Key Indices <span class="badge">derived</span></div>
+<div id="quickResults"><div style="color:#6a8aaa;font-size:14px;padding:6px 0 12px;line-height:1.6">Enter values and click <strong>Analyze</strong>.</div></div>
+</div>
+</div>
+<div class="results-panel" id="resultsPanel" style="display:none">
+<div class="results-grid" id="detailGrid"></div>
+
+<!-- ★ NEW: Negative Ratio Alert -->
+<div id="negativeRatioAlert" style="display:none"></div>
+
+<div class="ratio-bar-wrap" id="ratioBarWrap">
+<div class="ratio-bar-label">📍 ΔAG / ΔHCO₃ Ratio Position</div>
+<div class="ratio-bar"><div class="ratio-marker" id="ratioMarker" style="left:20%"></div></div>
+<div class="ratio-ticks"><span>0</span><span>0.4</span><span>0.8</span><span>1.2</span><span>2.0</span><span>3.0+</span></div>
+<div style="display:flex;font-size:10px;color:#6a8aaa;margin-top:2px"><span style="flex:1;color:#6a8aaa">Non-AG</span><span style="flex:1;color:#d48c2c;text-align:center">Mixed</span><span style="flex:1;color:#1f8b4c;text-align:center">Pure AG</span><span style="flex:2;color:#c0392b;text-align:center">AG + Metabolic Alkalosis</span></div>
+</div>
+
+<!-- Compensation Analysis Table -->
+<div style="margin-top:16px;background:#f9fbfe;border-radius:18px;padding:18px 20px;border:1px solid var(--border)">
+<div style="font-size:14px;font-weight:600;color:#1a3a5c;margin-bottom:10px">🫁 Secondary Compensation Analysis</div>
+<table class="compensation-table" id="compensationTable">
+<thead>
+<tr><th>Disorder</th><th>Expected Compensation</th><th>Your Values</th><th>Assessment</th></tr>
+</thead>
+<tbody>
+<tr id="compMetAcid"><td><strong>Metabolic Acidosis</strong></td><td>Winter's: pCO₂ = 1.5×HCO₃ + 8 ± 2</td><td id="compMetAcidVal">—</td><td id="compMetAcidAssess">—</td></tr>
+<tr id="compMetAlk"><td><strong>Metabolic Alkalosis</strong></td><td>pCO₂ = 0.7×HCO₃ + 20 ± 2<br><small>(or HCO₃ + 15 mmHg)</small></td><td id="compMetAlkVal">—</td><td id="compMetAlkAssess">—</td></tr>
+<tr id="compRespAcidAcute"><td><strong>Respiratory Acidosis (Acute)</strong></td><td>HCO₃⁻ ↑ 1 mEq/L per 10 mmHg ↑ pCO₂</td><td id="compRespAcidAcuteVal">—</td><td id="compRespAcidAcuteAssess">—</td></tr>
+<tr id="compRespAcidChronic"><td><strong>Respiratory Acidosis (Chronic)</strong></td><td>HCO₃⁻ ↑ 3.5 mEq/L per 10 mmHg ↑ pCO₂</td><td id="compRespAcidChronicVal">—</td><td id="compRespAcidChronicAssess">—</td></tr>
+<tr id="compRespAlkAcute"><td><strong>Respiratory Alkalosis (Acute)</strong></td><td>HCO₃⁻ ↓ 2 mEq/L per 10 mmHg ↓ pCO₂</td><td id="compRespAlkAcuteVal">—</td><td id="compRespAlkAcuteAssess">—</td></tr>
+<tr id="compRespAlkChronic"><td><strong>Respiratory Alkalosis (Chronic)</strong></td><td>HCO₃⁻ ↓ 5 mEq/L per 10 mmHg ↓ pCO₂</td><td id="compRespAlkChronicVal">—</td><td id="compRespAlkChronicAssess">—</td></tr>
+</tbody>
+</table>
+<div style="font-size:11px;color:#7a9abb;margin-top:8px">
+<strong>Formulas:</strong><br>
+• Metabolic Acidosis: pCO₂ = 1.5×HCO₃ + 8 ± 2 (Winter's)<br>
+• Metabolic Alkalosis: pCO₂ = 0.7×HCO₃ + 20 ± 2 (or HCO₃ + 15 mmHg)<br>
+• Respiratory Acidosis (Acute): ΔHCO₃ = 0.1 × ΔpCO₂<br>
+• Respiratory Acidosis (Chronic): ΔHCO₃ = 0.35 × ΔpCO₂<br>
+• Respiratory Alkalosis (Acute): ΔHCO₃ = -0.2 × ΔpCO₂<br>
+• Respiratory Alkalosis (Chronic): ΔHCO₃ = -0.5 × ΔpCO₂
+</div>
+</div>
+
+<!-- Precision Interpretation Table -->
+<div style="margin-top:16px;background:#f9fbfe;border-radius:18px;padding:18px 20px;border:1px solid var(--border)">
+<div style="font-size:14px;font-weight:600;color:#1a3a5c;margin-bottom:10px">📐 ΔAG / ΔHCO₃ Ratio — Precision Interpretation Table</div>
+<table class="precision-table" id="precisionTable">
+<thead><tr><th>ΔAG / ΔHCO₃ Ratio</th><th>Interpretation</th><th>Clinical Significance</th></tr></thead>
+<tbody>
+<tr id="pRowNeg"><td><strong>< 0 (NEGATIVE)</strong></td><td><strong>HAGMA + DOMINANT Metabolic Alkalosis</strong></td><td>Metabolic alkalosis is the <strong>DOMINANT</strong> metabolic process. HCO₃⁻ is HIGHER than normal despite elevated AG. Alkalosis is OVERWHELMING the HAGMA effect on bicarbonate. <strong>🚨 Correcting alkalosis → dangerous pH drop.</strong></td></tr>
+<tr id="pRow1"><td><strong>0 – 0.4</strong></td><td><strong>Pure Normal Anion Gap Metabolic Acidosis (NAGMA)</strong></td><td>Bicarbonate loss with compensatory chloride retention. Causes: diarrhea, RTA, saline infusion, acetazolamide. <strong>Check urine AG/UOG.</strong></td></tr>
+<tr id="pRow2"><td><strong>0.4 – 0.8</strong></td><td><strong>Mixed NAGMA + HAGMA</strong></td><td>Both AG and non-AG metabolic acidosis present. HCO₃⁻ dropped MORE than AG rose. Common in DKA + saline/diarrhea. <strong>Switch IVF to balanced crystalloid.</strong></td></tr>
+<tr id="pRow3"><td><strong>0.8 – 1.2</strong></td><td><strong>Pure High Anion Gap Metabolic Acidosis (HAGMA)</strong></td><td>Bicarbonate drop matches AG rise perfectly. No second metabolic process. <strong>GOLD MARKR differential.</strong> Treat underlying cause.</td></tr>
+<tr id="pRow4"><td><strong>1.2 – 2.0</strong></td><td><strong>HAGMA + Metabolic Alkalosis</strong></td><td>Bicarbonate is HIGHER than expected for the AG rise. A metabolic alkalosis is adding HCO₃⁻ back. <strong>⚠️ Correcting alkalosis will drop pH.</strong> Common: DKA + vomiting, diuretics.</td></tr>
+<tr id="pRow5"><td><strong>> 2.0</strong></td><td><strong>STRONGLY Suggests HAGMA + SIGNIFICANT Metabolic Alkalosis</strong></td><td>Bicarbonate barely dropped despite massive AG rise. Profound alkalosis masking severe HAGMA. <strong>🚨 Correcting alkalosis → catastrophic pH drop!</strong> Give saline SLOWLY. Monitor ABGs q30-60min.</td></tr>
+<tr id="pRow6"><td><strong>→ ∞ (infinity)</strong></td><td><strong>HAGMA + Metabolic Alkalosis (HCO₃⁻ Normal)</strong></td><td>HCO₃⁻ is perfectly normal despite elevated AG. Metabolic alkalosis is EXACTLY counterbalancing HAGMA. <strong>Masked HAGMA.</strong> DO NOT give aggressive saline.</td></tr>
+<tr id="pCurrentRow" class="current"><td colspan="3" style="text-align:center">← Your result will appear here</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="interpretation" id="interpretationBox"><h3>🧠 Clinical Interpretation</h3><p style="color:#6a8aaa">Click <strong>Analyze</strong> to see detailed clinical interpretation.</p></div>
+<div id="urineGapSection" style="display:none"></div>
+
+<div style="margin-top:22px;background:#f9fbfe;border-radius:18px;padding:18px 20px;border:1px solid var(--border)">
+<div style="font-size:14px;font-weight:600;color:#1a3a5c;margin-bottom:10px">📐 Quick Reference Guide</div>
+<table class="dd-table" id="ddTable"><thead><tr><th>Ratio</th><th>Interpretation</th></tr></thead><tbody>
+<tr id="ddRowNeg"><td>&lt; 0 (Negative)</td><td>HAGMA + DOMINANT Metabolic Alkalosis</td></tr>
+<tr id="ddRow1"><td>0 – 0.4</td><td>Pure NAGMA (hyperchloremic)</td></tr>
+<tr id="ddRow2"><td>0.4 – 0.8</td><td>Mixed NAGMA + HAGMA</td></tr>
+<tr id="ddRow3"><td>0.8 – 1.2</td><td>Pure HAGMA</td></tr>
+<tr id="ddRow4"><td>1.2 – 2.0</td><td>HAGMA + Metabolic Alkalosis</td></tr>
+<tr id="ddRow5"><td>&gt; 2.0</td><td>STRONGLY HAGMA + Metabolic Alkalosis</td></tr>
+<tr id="ddCurrentRow" class="current"><td colspan="2">← Your result will appear here</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="footer">ABG Delta–Delta Analyzer · ΔAG = AG − 12, ΔHCO₃ = 24 − HCO₃ · Winter's: pCO₂ = 1.5×HCO₃ + 8 ± 2 · <a href="#">Berend NEJM 2014</a></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const phEl=$('ph'),pco2El=$('pco2'),hco3El=$('hco3'),naEl=$('na'),clEl=$('cl'),albuminEl=$('albumin');
+const quickResults=$('quickResults'),resultsPanel=$('resultsPanel'),detailGrid=$('detailGrid'),interpBox=$('interpretationBox');
+const ratioMarker=$('ratioMarker'),ratioBarWrap=$('ratioBarWrap');
+const ddCurrentRow=$('ddCurrentRow'),ddRowNeg=$('ddRowNeg'),ddRow1=$('ddRow1'),ddRow2=$('ddRow2'),ddRow3=$('ddRow3'),ddRow4=$('ddRow4'),ddRow5=$('ddRow5');
+const pCurrentRow=$('pCurrentRow'),pRowNeg=$('pRowNeg'),pRow1=$('pRow1'),pRow2=$('pRow2'),pRow3=$('pRow3'),pRow4=$('pRow4'),pRow5=$('pRow5'),pRow6=$('pRow6');
+const urineGapSection=$('urineGapSection');
+const negativeRatioAlert=$('negativeRatioAlert');
+const analyzeBtn=$('analyzeBtn'),resetBtn=$('resetBtn'),exampleDKA=$('exampleDKA'),exampleMixed=$('exampleMixed'),exampleNAGMA=$('exampleNAGMA'),exampleMasked=$('exampleMasked'),exampleRespAlk=$('exampleRespAlk'),exampleMetAlk=$('exampleMetAlk'),exampleNegRatio=$('exampleNegRatio');
+
+// Compensation table elements
+const compMetAcidVal=$('compMetAcidVal'),compMetAcidAssess=$('compMetAcidAssess');
+const compMetAlkVal=$('compMetAlkVal'),compMetAlkAssess=$('compMetAlkAssess');
+const compRespAcidAcuteVal=$('compRespAcidAcuteVal'),compRespAcidAcuteAssess=$('compRespAcidAcuteAssess');
+const compRespAcidChronicVal=$('compRespAcidChronicVal'),compRespAcidChronicAssess=$('compRespAcidChronicAssess');
+const compRespAlkAcuteVal=$('compRespAlkAcuteVal'),compRespAlkAcuteAssess=$('compRespAlkAcuteAssess');
+const compRespAlkChronicVal=$('compRespAlkChronicVal'),compRespAlkChronicAssess=$('compRespAlkChronicAssess');
+
+function fmt(v,d=1){if(v===undefined||v===null||!isFinite(v))return'—';return Number(v).toFixed(d)}
+function fmtRatio(v){if(v===undefined||v===null||!isFinite(v))return'—';if(!isFinite(v))return v>0?'∞':'−∞';return v.toFixed(2)}
+
+function analyzeCompensation(pH, pCO2, HCO3) {
+    const results = {};
+    
+    // Metabolic Acidosis Compensation (Winter's formula)
+    const wintersExpected = 1.5 * HCO3 + 8;
+    results.metAcid = {
+        expected: wintersExpected,
+        range: `${fmt(wintersExpected - 2, 0)} – ${fmt(wintersExpected + 2, 0)}`,
+        actual: pCO2,
+        match: Math.abs(pCO2 - wintersExpected) <= 2
+    };
+    
+    // Metabolic Alkalosis Compensation
+    const metAlkExpected1 = 0.7 * HCO3 + 20;
+    const metAlkExpected2 = HCO3 + 15;
+    results.metAlk = {
+        expected1: metAlkExpected1,
+        expected2: metAlkExpected2,
+        range1: `${fmt(metAlkExpected1 - 2, 0)} – ${fmt(metAlkExpected1 + 2, 0)}`,
+        range2: `${fmt(metAlkExpected2 - 2, 0)} – ${fmt(metAlkExpected2 + 2, 0)}`,
+        actual: pCO2,
+        match1: Math.abs(pCO2 - metAlkExpected1) <= 2,
+        match2: Math.abs(pCO2 - metAlkExpected2) <= 2
+    };
+    
+    // Respiratory Acidosis Compensation
+    const deltaPCO2_respAcid = pCO2 - 40;
+    if (deltaPCO2_respAcid > 0) {
+        const acuteDeltaHCO3 = deltaPCO2_respAcid * 0.1;
+        results.respAcidAcute = {
+            expectedHCO3: 24 + acuteDeltaHCO3,
+            expectedDelta: acuteDeltaHCO3,
+            actualHCO3: HCO3,
+            match: Math.abs(HCO3 - (24 + acuteDeltaHCO3)) <= 2
+        };
+        
+        const chronicDeltaHCO3 = deltaPCO2_respAcid * 0.35;
+        results.respAcidChronic = {
+            expectedHCO3: 24 + chronicDeltaHCO3,
+            expectedDelta: chronicDeltaHCO3,
+            actualHCO3: HCO3,
+            match: Math.abs(HCO3 - (24 + chronicDeltaHCO3)) <= 2
+        };
+    }
+    
+    // Respiratory Alkalosis Compensation
+    const deltaPCO2_respAlk = 40 - pCO2;
+    if (deltaPCO2_respAlk > 0) {
+        const acuteDeltaHCO3 = deltaPCO2_respAlk * 0.2;
+        results.respAlkAcute = {
+            expectedHCO3: 24 - acuteDeltaHCO3,
+            expectedDelta: acuteDeltaHCO3,
+            actualHCO3: HCO3,
+            match: Math.abs(HCO3 - (24 - acuteDeltaHCO3)) <= 2
+        };
+        
+        const chronicDeltaHCO3 = deltaPCO2_respAlk * 0.5;
+        results.respAlkChronic = {
+            expectedHCO3: 24 - chronicDeltaHCO3,
+            expectedDelta: chronicDeltaHCO3,
+            actualHCO3: HCO3,
+            match: Math.abs(HCO3 - (24 - chronicDeltaHCO3)) <= 2
+        };
+    }
+    
+    return results;
+}
+
+function updateCompensationTable(comp, pH, pCO2, HCO3) {
+    // Metabolic Acidosis
+    compMetAcidVal.innerHTML = `Expected pCO₂: ${fmt(comp.metAcid.expected, 0)} mmHg<br>(range: ${comp.metAcid.range})`;
+    if (HCO3 < 22) {
+        compMetAcidAssess.innerHTML = comp.metAcid.match ? 
+            '<span style="color:#1a7a3e">✅ Appropriate compensation</span>' :
+            '<span style="color:#b03a2e">⚠️ Mixed disorder likely</span>';
+        compMetAcidAssess.parentElement.style.background = comp.metAcid.match ? '#f0f8f2' : '#fdf2f0';
+    } else {
+        compMetAcidAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No metabolic acidosis</span>';
+        compMetAcidAssess.parentElement.style.background = '';
+    }
+    
+    // Metabolic Alkalosis
+    compMetAlkVal.innerHTML = `Method 1: ${fmt(comp.metAlk.expected1, 0)} mmHg (${comp.metAlk.range1})<br>Method 2: ${fmt(comp.metAlk.expected2, 0)} mmHg (${comp.metAlk.range2})`;
+    if (HCO3 > 26) {
+        const match = comp.metAlk.match1 || comp.metAlk.match2;
+        compMetAlkAssess.innerHTML = match ? 
+            '<span style="color:#1a7a3e">✅ Appropriate compensation</span>' :
+            '<span style="color:#b03a2e">⚠️ Mixed disorder likely</span>';
+        compMetAlkAssess.parentElement.style.background = match ? '#f0f8f2' : '#fdf2f0';
+    } else {
+        compMetAlkAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No metabolic alkalosis</span>';
+        compMetAlkAssess.parentElement.style.background = '';
+    }
+    
+    // Respiratory Acidosis (Acute)
+    if (comp.respAcidAcute) {
+        compRespAcidAcuteVal.innerHTML = `Expected HCO₃⁻: ${fmt(comp.respAcidAcute.expectedHCO3, 1)} mEq/L<br>(Δ = +${fmt(comp.respAcidAcute.expectedDelta, 1)} mEq/L)`;
+        compRespAcidAcuteAssess.innerHTML = comp.respAcidAcute.match ? 
+            '<span style="color:#1a7a3e">✅ Consistent with acute</span>' :
+            '<span style="color:#d48c2c">⚠️ Not acute pattern</span>';
+        compRespAcidAcuteAssess.parentElement.style.background = comp.respAcidAcute.match ? '#f0f8f2' : '#fdf7ed';
+    } else {
+        compRespAcidAcuteVal.innerHTML = '—';
+        compRespAcidAcuteAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No respiratory acidosis</span>';
+        compRespAcidAcuteAssess.parentElement.style.background = '';
+    }
+    
+    // Respiratory Acidosis (Chronic)
+    if (comp.respAcidChronic) {
+        compRespAcidChronicVal.innerHTML = `Expected HCO₃⁻: ${fmt(comp.respAcidChronic.expectedHCO3, 1)} mEq/L<br>(Δ = +${fmt(comp.respAcidChronic.expectedDelta, 1)} mEq/L)`;
+        compRespAcidChronicAssess.innerHTML = comp.respAcidChronic.match ? 
+            '<span style="color:#1a7a3e">✅ Consistent with chronic</span>' :
+            '<span style="color:#d48c2c">⚠️ Not chronic pattern</span>';
+        compRespAcidChronicAssess.parentElement.style.background = comp.respAcidChronic.match ? '#f0f8f2' : '#fdf7ed';
+    } else {
+        compRespAcidChronicVal.innerHTML = '—';
+        compRespAcidChronicAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No respiratory acidosis</span>';
+        compRespAcidChronicAssess.parentElement.style.background = '';
+    }
+    
+    // Respiratory Alkalosis (Acute)
+    if (comp.respAlkAcute) {
+        compRespAlkAcuteVal.innerHTML = `Expected HCO₃⁻: ${fmt(comp.respAlkAcute.expectedHCO3, 1)} mEq/L<br>(Δ = −${fmt(comp.respAlkAcute.expectedDelta, 1)} mEq/L)`;
+        compRespAlkAcuteAssess.innerHTML = comp.respAlkAcute.match ? 
+            '<span style="color:#1a7a3e">✅ Consistent with acute</span>' :
+            '<span style="color:#d48c2c">⚠️ Not acute pattern</span>';
+        compRespAlkAcuteAssess.parentElement.style.background = comp.respAlkAcute.match ? '#f0f8f2' : '#fdf7ed';
+    } else {
+        compRespAlkAcuteVal.innerHTML = '—';
+        compRespAlkAcuteAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No respiratory alkalosis</span>';
+        compRespAlkAcuteAssess.parentElement.style.background = '';
+    }
+    
+    // Respiratory Alkalosis (Chronic)
+    if (comp.respAlkChronic) {
+        compRespAlkChronicVal.innerHTML = `Expected HCO₃⁻: ${fmt(comp.respAlkChronic.expectedHCO3, 1)} mEq/L<br>(Δ = −${fmt(comp.respAlkChronic.expectedDelta, 1)} mEq/L)`;
+        compRespAlkChronicAssess.innerHTML = comp.respAlkChronic.match ? 
+            '<span style="color:#1a7a3e">✅ Consistent with chronic</span>' :
+            '<span style="color:#d48c2c">⚠️ Not chronic pattern</span>';
+        compRespAlkChronicAssess.parentElement.style.background = comp.respAlkChronic.match ? '#f0f8f2' : '#fdf7ed';
+    } else {
+        compRespAlkChronicVal.innerHTML = '—';
+        compRespAlkChronicAssess.innerHTML = '<span style="color:#6a8aaa">N/A — No respiratory alkalosis</span>';
+        compRespAlkChronicAssess.parentElement.style.background = '';
+    }
+}
+
+function buildQuickResults(ag,agCorr,deltaAG,deltaHCO3,ratio,naCl,clNa,winters,pH,pCO2,HCO3,Alb,deltaDiff){
+const agClass=ag>12?'danger':ag<8?'warning':'success';
+const agCorrClass=agCorr>12?'danger':agCorr<8?'warning':'success';
+const ratioClass=(ratio<0)?'danger':(ratio<0.4)?'neutral':(ratio<=0.8)?'warning':(ratio<=1.2)?(ag>12?'success':'neutral'):'danger';
+const naClClass=naCl<36?'warning':naCl>44?'neutral':'success';
+const clNaClass=clNa>0.75?'warning':clNa<0.70?'neutral':'success';
+const diffClass=deltaDiff>6?'warning':deltaDiff<-6?'warning':'success';
+const diffNote=deltaDiff>6?'↑ Metabolic alkalosis':deltaDiff<-6?'↓ Non‑AG acidosis':'✅ Pure AG acidosis';
+const isInfinite=!isFinite(ratio)&&deltaHCO3===0;
+const isNegative=ratio<0&&deltaAG>0&&deltaHCO3<0;
+let ratioNote='';
+if(isNegative)ratioNote='🚨 NEGATIVE — Met Alk DOMINANT';
+else if(isInfinite)ratioNote='ΔHCO₃=0 (HCO₃ normal)';
+else if(ratio<0.4)ratioNote='⬇ Pure NAGMA';
+else if(ratio<=0.8)ratioNote='↔ Mixed NAGMA+HAGMA';
+else if(ratio<=1.2)ratioNote='✅ Pure HAGMA';
+else if(ratio<=2.0)ratioNote='⚠ HAGMA + Metabolic Alkalosis';
+else ratioNote='🚨 STRONGLY HAGMA + Met Alk';
+return`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div class="result-item ${agClass}"><div class="label">Anion Gap (AG)</div><div class="value">${fmt(ag,1)} <span class="unit">mEq/L</span></div><div class="note">${ag>12?'⬆ Elevated (AGMA)':ag<8?'⬇ Low':'✅ Normal (8–12)'}</div></div>
+<div class="result-item ${agCorrClass}"><div class="label">Corrected AG</div><div class="value">${fmt(agCorr,1)} <span class="unit">mEq/L</span></div><div class="note">${Alb<3.5?'Adjusted for ↓albumin':'Same as AG if alb normal'}</div></div>
+<div class="result-item neutral"><div class="label">ΔAG</div><div class="value">${fmt(deltaAG,1)} <span class="unit">mEq/L</span></div><div class="note">AG − 12</div></div>
+<div class="result-item neutral"><div class="label">ΔHCO₃</div><div class="value">${fmt(deltaHCO3,1)} <span class="unit">mEq/L</span></div><div class="note">24 − HCO₃⁻ ${deltaHCO3<0?'⬆ HCO₃⁻ > 24 (alkalosis)':''}</div></div>
+<div class="result-item ${ratioClass}"><div class="label">ΔAG / ΔHCO₃</div><div class="value">${fmtRatio(ratio)}</div><div class="note">${ratioNote}</div></div>
+<div class="result-item ${diffClass}"><div class="label">ΔAG − ΔHCO₃</div><div class="value">${fmt(deltaDiff,1)} <span class="unit">mEq/L</span></div><div class="note">${diffNote}</div></div>
+<div class="result-item ${naClClass}"><div class="label">Na – Cl</div><div class="value">${fmt(naCl,1)} <span class="unit">mEq/L</span></div><div class="note">${naCl<36?'⬇ Hyperchloremia':naCl>44?'⬆ Hypochloremia':'✅ Normal (36–44)'}</div></div>
+<div class="result-item ${clNaClass}"><div class="label">Cl / Na</div><div class="value">${fmt(clNa,3)}</div><div class="note">${clNa>0.75?'⬆ High (hyperchloremic)':clNa<0.70?'⬇ Low':'✅ Normal (0.70–0.75)'}</div></div>
+<div class="result-item neutral"><div class="label">Winter's pCO₂ (expected)</div><div class="value">${fmt(winters,1)} <span class="unit">± 2 mmHg</span></div><div class="note">${Math.abs(pCO2-winters)<=3?'✅ Close to actual':pCO2>winters+3?'⚠ Actual pCO₂ higher':'⚠ Actual pCO₂ lower'}</div></div>
+</div>`;
+}
+
+function buildDetailGrid(pH,pCO2,HCO3,AG,AGcorr,ratio,naCl,clNa,winters,Alb,deltaDiff){
+const pHclass=pH<7.20?'danger':pH<7.35?'warning':pH>7.45?'warning':'success';
+const pCO2class=pCO2<35?'warning':pCO2>45?'danger':'success';
+const HCO3class=HCO3<15?'danger':HCO3<22?'warning':HCO3>26?'warning':'success';
+const AGclass=AG>12?'danger':AG<8?'warning':'success';
+const ratioClass=(ratio<0)?'danger':(ratio<0.4)?'neutral':(ratio<=0.8)?'warning':(ratio<=1.2)?(AG>12?'success':'neutral'):'danger';
+const naClClass=naCl<36?'warning':naCl>44?'neutral':'success';
+const clNaClass=clNa>0.75?'warning':clNa<0.70?'neutral':'success';
+const diffClass=deltaDiff>6?'warning':deltaDiff<-6?'warning':'success';
+const diffNote=deltaDiff>6?'↑ Metabolic alkalosis':deltaDiff<-6?'↓ Non‑AG acidosis':'✅ Pure AG acidosis';
+let ratioNote='';
+if(ratio<0)ratioNote='🚨 NEGATIVE — Met Alk DOMINANT';
+else if(!isFinite(ratio)&&(24-HCO3)===0)ratioNote='ΔHCO₃=0 (HCO₃ normal)';
+else if(ratio<0.4)ratioNote='Pure NAGMA';
+else if(ratio<=0.8)ratioNote='Mixed NAGMA+HAGMA';
+else if(ratio<=1.2)ratioNote='Pure HAGMA';
+else if(ratio<=2.0)ratioNote='⚠ HAGMA + Metabolic Alkalosis';
+else if(ratio>2.0&&isFinite(ratio))ratioNote='🚨 STRONGLY HAGMA + Met Alk';
+else ratioNote='—';
+return`<div class="result-item ${pHclass}"><div class="label">pH</div><div class="value">${fmt(pH,2)}</div><div class="note">${pH<7.20?'🚨 Severe acidemia':pH<7.35?'⬇ Acidemia':pH>7.45?'⬆ Alkalemia':'✅ Normal'}</div></div>
+<div class="result-item ${pCO2class}"><div class="label">pCO₂</div><div class="value">${fmt(pCO2,0)} <span class="unit">mmHg</span></div><div class="note">${pCO2<35?'⬇ Low (hypervent)':pCO2>45?'⬆ High (hypovent)':'✅ Normal'}</div></div>
+<div class="result-item ${HCO3class}"><div class="label">HCO₃⁻</div><div class="value">${fmt(HCO3,1)} <span class="unit">mEq/L</span></div><div class="note">${HCO3<15?'🚨 Critically low':HCO3<22?'⬇ Low':HCO3>26?'⬆ High':'✅ Normal'}</div></div>
+<div class="result-item ${AGclass}"><div class="label">Anion Gap</div><div class="value">${fmt(AG,1)} <span class="unit">mEq/L</span></div><div class="note">${AG>12?'⬆ Elevated (HAGMA)':AG<8?'⬇ Low':'✅ Normal (8–12)'}</div></div>
+<div class="result-item neutral"><div class="label">Corrected AG</div><div class="value">${fmt(AGcorr,1)} <span class="unit">mEq/L</span></div><div class="note">${Alb<3.5?'Adjusted for ↓albumin':'Albumin normal'}</div></div>
+<div class="result-item ${ratioClass}"><div class="label">ΔAG / ΔHCO₃</div><div class="value">${fmtRatio(ratio)}</div><div class="note">${ratioNote}</div></div>
+<div class="result-item ${diffClass}"><div class="label">ΔAG − ΔHCO₃</div><div class="value">${fmt(deltaDiff,1)} <span class="unit">mEq/L</span></div><div class="note">${diffNote}</div></div>
+<div class="result-item ${naClClass}"><div class="label">Na – Cl</div><div class="value">${fmt(naCl,1)} <span class="unit">mEq/L</span></div><div class="note">${naCl<36?'Hyperchloremia':naCl>44?'Hypochloremia':'Normal'}</div></div>
+<div class="result-item ${clNaClass}"><div class="label">Cl / Na</div><div class="value">${fmt(clNa,3)}</div><div class="note">${clNa>0.75?'High (hyperchloremic)':clNa<0.70?'Low':'Normal'}</div></div>`;
+}
+
+function buildUrineGapCalculator(pH,HCO3,AG,naCl){
+const isNAGMA=AG<=12&&HCO3<22;
+const hasNAGMAcomponent=(AG>12&&HCO3<22&&(AG-12)/(24-HCO3)<0.8)||(naCl<36&&HCO3<22);
+if(!isNAGMA&&!hasNAGMAcomponent){urineGapSection.style.display='none';return;}
+urineGapSection.style.display='block';
+let h='<div class="urine-card"><h3>🔬 Urine Gap Calculator — For NAGMA Evaluation</h3>';
+h+='<p style="font-size:14px;color:#1a3a5c;margin-bottom:10px">';
+if(isNAGMA)h+='<strong>Pure NAGMA detected</strong> (AG '+fmt(AG,0)+' ≤ 12, HCO₃⁻ '+fmt(HCO3,0)+' < 22). ';
+else h+='<strong>Mixed HAGMA + NAGMA detected</strong> (ΔAG/ΔHCO₃ < 0.8 with hyperchloremia). ';
+h+='Use urine chemistry to differentiate <strong>GI bicarbonate loss</strong> from <strong>renal tubular acidosis (RTA)</strong>.</p>';
+h+='<div style="background:#fff;border-radius:12px;padding:14px 16px;margin:10px 0"><div style="font-weight:600;color:#1a3a5c;margin-bottom:8px">📐 Urine Anion Gap (UAG)</div><div class="formula-box"><strong>UAG = (Urine Na⁺ + Urine K⁺) − Urine Cl⁻</strong></div><div class="input-row three"><div class="field"><label>Urine Na⁺ (mmol/L)</label><input type="number" id="una" step="0.5" placeholder="e.g., 52"></div><div class="field"><label>Urine K⁺ (mmol/L)</label><input type="number" id="uk" step="0.5" placeholder="e.g., 28"></div><div class="field"><label>Urine Cl⁻ (mmol/L)</label><input type="number" id="ucl" step="0.5" placeholder="e.g., 60"></div></div><button class="btn btn-teal" onclick="calcUAG()" style="margin-top:8px">Calculate UAG</button><div id="uagResult"></div></div>';
+h+='<div style="background:#fff;border-radius:12px;padding:14px 16px;margin:10px 0"><div style="font-weight:600;color:#1a3a5c;margin-bottom:8px">📐 Urine Osmolal Gap (UOG) — Use when UAG is unreliable</div><div class="formula-box"><strong>UOG = Measured Osm − [2×(Na+K) + Urea + Glucose]</strong> (all in mmol/L)</div><p style="font-size:11px;color:#7a9abb">Urea in mg/dL ÷ 2.8 = mmol/L | Glucose in mg/dL ÷ 18 = mmol/L</p><div class="input-row three"><div class="field"><label>Urine Na⁺ (mmol/L)</label><input type="number" id="uogNa" step="0.5" placeholder="e.g., 52"></div><div class="field"><label>Urine K⁺ (mmol/L)</label><input type="number" id="uogK" step="0.5" placeholder="e.g., 28"></div><div class="field"><label>Measured Osm (mOsm/kg)</label><input type="number" id="uosm" step="1" placeholder="e.g., 450"></div></div><div class="input-row" style="margin-top:4px"><div class="field"><label>Urine Urea (mmol/L)</label><input type="number" id="uurea" step="0.5" placeholder="e.g., 14.3"></div><div class="field"><label>Urine Glucose (mmol/L)</label><input type="number" id="ugluc" step="0.1" placeholder="0"></div></div><button class="btn btn-teal" onclick="calcUOG()" style="margin-top:8px">Calculate UOG</button><div id="uogResult"></div></div>';
+h+='<div style="background:#fff;border-radius:12px;padding:14px 16px;margin:10px 0"><div style="font-weight:600;color:#1a3a5c;margin-bottom:8px">📖 Quick Interpretation Guide</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr style="background:#dce8f5"><th style="padding:6px 8px;text-align:left">Test</th><th style="padding:6px 8px;text-align:left">Result</th><th style="padding:6px 8px;text-align:left">Interpretation</th></tr><tr><td style="padding:6px 8px">UAG</td><td style="padding:6px 8px"><strong>Negative</strong> (< −10)</td><td style="padding:6px 8px">GI bicarbonate loss (diarrhea) or proximal RTA</td></tr><tr><td style="padding:6px 8px">UAG</td><td style="padding:6px 8px"><strong>Positive</strong> (> +10)</td><td style="padding:6px 8px"><strong>Distal RTA (Type 1)</strong> or hypoaldosteronism (Type 4)</td></tr><tr><td style="padding:6px 8px">UOG</td><td style="padding:6px 8px"><strong>< 40 mmol/L</strong></td><td style="padding:6px 8px">Impaired NH₄⁺ excretion → <strong>Distal RTA</strong></td></tr><tr><td style="padding:6px 8px">UOG</td><td style="padding:6px 8px"><strong>> 40 mmol/L</strong></td><td style="padding:6px 8px">Normal NH₄⁺ excretion → GI loss or proximal RTA</td></tr></table><p style="font-size:11px;color:#7a9abb;margin-top:6px">Use UOG when UAG is unreliable: urine pH >6.5, urine Na⁺ <20, polyuria, DKA, or salicylate toxicity.</p></div></div>';
+return h;
+}
+
+window.calcUAG=function(){
+const una=parseFloat($('una').value),uk=parseFloat($('uk').value),ucl=parseFloat($('ucl').value),rd=$('uagResult');
+if(isNaN(una)||isNaN(uk)||isNaN(ucl)){rd.innerHTML='<p style="color:#b03a2e;font-size:13px">⚠️ Please enter all three values.</p>';return}
+const uag=una+uk-ucl;let cls='',msg='';
+if(uag>10){cls='red';msg='<strong>POSITIVE UAG (+'+fmt(uag,0)+' mmol/L) → IMPAIRED renal NH₄⁺ excretion!</strong><br>This is the <strong>HALLMARK of distal RTA (Type 1)</strong> or hypoaldosteronism (Type 4).<br>The kidneys CANNOT appropriately acidify urine.<br><br><strong>Next steps:</strong> Check urine pH (should be >5.5 despite acidemia). Autoimmune workup for Sjögren\'s syndrome. Consider UOG for confirmation.'}
+else if(uag<-10){cls='green';msg='<strong>NEGATIVE UAG ('+fmt(uag,0)+' mmol/L) → APPROPRIATE renal NH₄⁺ excretion!</strong><br>The kidneys are responding normally to acidemia. This indicates <strong>GI bicarbonate loss</strong> (diarrhea) or <strong>proximal RTA</strong> where distal acidification is intact.'}
+else{cls='orange';msg='<strong>INDETERMINATE UAG ('+fmt(uag,0)+' mmol/L) — between −10 and +10.</strong><br>Consider repeating the test or using <strong>Urine Osmolal Gap (UOG)</strong> for greater accuracy.'}
+rd.innerHTML='<div class="urine-result '+cls+'" style="margin-top:8px">'+msg+'</div>';
+};
+
+window.calcUOG=function(){
+const una=parseFloat($('uogNa').value),uk=parseFloat($('uogK').value),uosm=parseFloat($('uosm').value),uurea=parseFloat($('uurea').value);
+let ugluc=parseFloat($('ugluc').value)||0;const rd=$('uogResult');
+if(isNaN(una)||isNaN(uk)||isNaN(uosm)||isNaN(uurea)){rd.innerHTML='<p style="color:#b03a2e;font-size:13px">⚠️ Please enter Na⁺, K⁺, Osmolality, and Urea.</p>';return}
+const calcOsm=2*(una+uk)+uurea+ugluc,uog=uosm-calcOsm;let cls='',msg='';
+if(uog<40){cls='red';msg='<strong>LOW UOG ('+fmt(uog,0)+' mmol/L) → IMPAIRED renal NH₄⁺ excretion!</strong><br>The urine osmolal gap is SMALL because the kidneys CANNOT excrete NH₄⁺. This indicates <strong>distal RTA (Type 1)</strong> or hypoaldosteronism (Type 4).'}
+else{cls='green';msg='<strong>NORMAL/ELEVATED UOG ('+fmt(uog,0)+' mmol/L) → APPROPRIATE renal NH₄⁺ excretion!</strong><br>The kidneys ARE excreting large amounts of NH₄⁺. This indicates <strong>GI bicarbonate loss</strong> (diarrhea) or <strong>proximal RTA</strong> where distal acidification is intact.'}
+rd.innerHTML='<div class="urine-result '+cls+'" style="margin-top:8px">'+msg+'<br><span style="font-size:11px">Calculated Osm = 2×('+fmt(una,0)+'+'+fmt(uk,0)+') + '+fmt(uurea,1)+' + '+fmt(ugluc,1)+' = <strong>'+fmt(calcOsm,0)+'</strong> mOsm/kg<br>UOG = '+fmt(uosm,0)+' − '+fmt(calcOsm,0)+' = <strong>'+fmt(uog,0)+'</strong> mmol/L</span></div>';
+};
+
+function getPatternInterpretation(pH,pCO2,HCO3,AG,AGcorr,deltaAG,deltaHCO3,ratio,naCl,clNa,winters,deltaDiff,Alb,comp){
+let h='<h3>🧠 Clinical Interpretation</h3>';
+const pHlow=pH<7.35,pHhigh=pH>7.45,pHnormal=!pHlow&&!pHhigh;
+const pCO2low=pCO2<35,pCO2high=pCO2>45;
+const HCO3low=HCO3<22,HCO3high=HCO3>26,HCO3normal=!HCO3low&&!HCO3high;
+const AGelevated=AGcorr>12,AGnormal=!AGelevated;
+const hypochloremic=naCl>44,hyperchloremic=naCl<36;
+const severeAcidemia=pH<7.20,wintersMatch=Math.abs(pCO2-winters)<=3;
+const rv=ratio,isInf=!isFinite(rv)&&deltaAG>0&&deltaHCO3===0;
+const isNegative=rv<0&&deltaAG>0&&deltaHCO3<0;
+
+// ★ NEW: Negative Ratio Pattern — DOMINANT Metabolic Alkalosis
+if(isNegative){
+const expHCO3_pureHAGMA = 24 - deltaAG;
+const alkalosisStrength = Math.abs(deltaHCO3);
+h+='<div class="pattern-card critical"><div class="section-title">🚨🚨 CRITICAL PATTERN: NEGATIVE ΔAG/ΔHCO₃ Ratio</div>';
+h+='<p><strong>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+' (NEGATIVE) → HAGMA + DOMINANT METABOLIC ALKALOSIS</strong></p>';
+h+='<p>This is a <strong>critical finding</strong> that indicates:</p>';
+h+='<ul>';
+h+='<li><strong>✅ High Anion Gap Metabolic Acidosis (HAGMA) IS PRESENT</strong> (AG = '+fmt(AGcorr,0)+' mEq/L, ΔAG = +'+fmt(deltaAG,0)+' mEq/L)</li>';
+h+='<li><strong>⚠️ Metabolic Alkalosis is the DOMINANT metabolic process</strong></li>';
+h+='<li><strong>🔑 The alkalosis is OVERWHELMING the effect of HAGMA on bicarbonate</strong></li>';
+h+='<li>HCO₃⁻ is <strong>'+fmt(HCO3,0)+' mEq/L</strong> — which is <strong>'+fmt(Math.abs(deltaHCO3),0)+' mEq/L ABOVE normal</strong> (ΔHCO₃ = '+fmt(deltaHCO3,0)+')</li>';
+h+='</ul>';
+
+h+='<div style="background:#fff;border-radius:12px;padding:14px 16px;margin:12px 0;border:2px solid var(--danger)">';
+h+='<p><strong>📐 Understanding the Negative Ratio:</strong></p>';
+h+='<p>ΔAG = +'+fmt(deltaAG,0)+' (positive — indicates HAGMA is present)<br>';
+h+='ΔHCO₃ = '+fmt(deltaHCO3,0)+' (negative — HCO₃⁻ is ABOVE normal, indicating alkalosis)<br>';
+h+='<strong>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+'</strong> — The NEGATIVE sign tells us the alkalosis is DOMINANT</p>';
+h+='<p style="margin-top:8px"><strong>If this were pure HAGMA:</strong> Expected HCO₃⁻ = '+fmt(expHCO3_pureHAGMA,0)+' mEq/L (24 − ΔAG)<br>';
+h+='<strong>Actual HCO₃⁻:</strong> '+fmt(HCO3,0)+' mEq/L → <strong>'+fmt(HCO3-expHCO3_pureHAGMA,0)+' mEq/L HIGHER than expected!</strong><br>';
+h+='The alkalosis is adding <strong>'+fmt(Math.abs(HCO3-expHCO3_pureHAGMA),0)+' mEq/L</strong> of bicarbonate on top of the HAGMA.</p>';
+h+='</div>';
+
+h+='<div class="section-title" style="color:#b03a2e">🚨 Clinical Implications</div>';
+h+='<ul>';
+h+='<li><strong>DO NOT correct the alkalosis aggressively</strong> — the pH may be near-normal or alkalemic despite severe underlying HAGMA</li>';
+h+='<li><strong>Treat the HAGMA cause FIRST</strong> (DKA, lactic acidosis, toxins, etc.)</li>';
+h+='<li><strong>If the alkalosis is from vomiting/diuretics:</strong> The alkalosis is masking the true severity of metabolic acidosis</li>';
+h+='<li><strong>⚠️ Correcting alkalosis → dangerous pH drop</strong> as the HAGMA is unmasked</li>';
+h+='<li><strong>Monitor ABGs frequently</strong> (q1-2h) during treatment</li>';
+h+='</ul>';
+
+// Compensation analysis
+const metAlkComp = 0.7 * HCO3 + 20;
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Compensation Analysis</div>';
+h+='<p>For the elevated bicarbonate (metabolic alkalosis component), expected pCO₂ = <strong>'+fmt(metAlkComp,0)+' ± 2 mmHg</strong> (0.7×HCO₃ + 20).<br>';
+h+='Actual pCO₂: <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+if (Math.abs(pCO2 - metAlkComp) <= 2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate respiratory compensation for the alkalosis</span></p>';
+} else if (pCO2 > metAlkComp + 2) {
+h+='<span style="color:#b03a2e">⚠️ pCO₂ higher than expected — concurrent respiratory acidosis may be present</span></p>';
+} else {
+h+='<span style="color:#d48c2c">⚠️ pCO₂ lower than expected — possible concurrent respiratory alkalosis</span></p>';
+}
+
+if (hypochloremic) {
+h+='<p><strong>🔍 Hypochloremia detected (Na−Cl = '+fmt(naCl,0)+')</strong> — consistent with gastric HCl loss (vomiting, NG suction) or diuretic use as the source of metabolic alkalosis.</p>';
+}
+
+h+='<div class="section-title" style="color:#b03a2e">💡 Classic Scenarios</div>';
+h+='<ul>';
+h+='<li><strong>DKA + severe vomiting:</strong> Ketosis (HAGMA) + HCl loss from vomiting (metabolic alkalosis)</li>';
+h+='<li><strong>Lactic acidosis + diuretic use:</strong> Sepsis (HAGMA) + loop diuretics (metabolic alkalosis)</li>';
+h+='<li><strong>Renal failure + NG suction:</strong> Uremia (HAGMA) + gastric drainage (metabolic alkalosis)</li>';
+h+='</ul>';
+
+h+='</div>';
+
+// Pure NAGMA Pattern
+}else if(pHlow&&HCO3low&&AGnormal&&hyperchloremic){
+h+='<div class="pattern-card"><div class="section-title">🔵 Pattern: Pure NAGMA (ΔAG/ΔHCO₃ < 0.4)</div>';
+h+='<p>AG is normal ('+fmt(AG,0)+' mEq/L) with low HCO₃⁻ and hyperchloremia. <strong>Pure NAGMA.</strong></p>';
+
+// Expected bicarb depth check for pure NAGMA
+const nagmaExpectedHCO3Min = 12;
+const nagmaExpectedHCO3Max = 14;
+
+if (HCO3 > nagmaExpectedHCO3Max && HCO3 <= 20) {
+h+='<div class="pattern-card warning" style="margin-top:12px;border-color:var(--warning)">';
+h+='<div class="section-title">⚠️ Bicarbonate Higher Than Expected for Pure NAGMA</div>';
+h+='<p>In a <strong>pure non-gap metabolic acidosis</strong>, bicarbonate typically drops to <strong>12–14 mEq/L</strong>. ';
+h+='Your patient\'s HCO₃⁻ is <strong>'+fmt(HCO3,1)+' mEq/L</strong> — higher than expected for the depth of a pure NAGMA.</p>';
+
+if (hypochloremic || naCl > 40) {
+h+='<p><strong>🔍 Concurrent Metabolic Alkalosis is likely elevating the bicarbonate!</strong></p>';
+h+='<ul>';
+h+='<li><strong>Consider:</strong> Vomiting, NG suction, diuretic use</li>';
+h+='<li><strong>Classic scenario:</strong> Patient with diarrhea (NAGMA) + vomiting (metabolic alkalosis)</li>';
+if (naCl > 44) h+='<li>Na−Cl = <strong>'+fmt(naCl,0)+'</strong> (hypochloremic) — consistent with gastric HCl loss</li>';
+h+='<li><strong>⚠️ Clinical Pearl:</strong> If vomiting history is present, the "true" bicarbonate may be much lower. Correcting the alkalosis will unmask severe acidosis.</li>';
+h+='</ul>';
+} else {
+h+='<p><strong>Possible explanations:</strong></p>';
+h+='<ul>';
+h+='<li>Early/mild NAGMA that hasn\'t fully developed</li>';
+h+='<li>Concurrent metabolic alkalosis (check for vomiting, diuretics)</li>';
+h+='<li>Mixed disorder — consider calculating delta-delta if AG is borderline</li>';
+h+='</ul>';
+}
+h+='</div>';
+} else if (HCO3 <= nagmaExpectedHCO3Max) {
+h+='<p>✅ Bicarbonate of <strong>'+fmt(HCO3,1)+' mEq/L</strong> is consistent with the expected depth of pure NAGMA (12–14 mEq/L).</p>';
+}
+
+// Add compensation note for metabolic acidosis
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Respiratory Compensation</div>';
+if (wintersMatch) {
+h+='<p>✅ Appropriate respiratory compensation (Winter\'s formula: expected pCO₂ = '+fmt(winters,0)+' ± 2 mmHg, actual = '+fmt(pCO2,0)+' mmHg).</p>';
+} else {
+h+='<p>⚠️ <strong>Inappropriate compensation.</strong> Expected pCO₂ = '+fmt(winters,0)+' ± 2 mmHg, actual = '+fmt(pCO2,0)+' mmHg. Consider mixed acid-base disorder.</p>';
+}
+
+h+='<p><strong>⬇️ Use the Urine Gap Calculator below</strong> to differentiate GI loss from RTA.</p></div>';
+
+// Rest of the patterns remain the same...
+// Pure HAGMA Pattern
+}else if(pHlow&&HCO3low&&AGelevated&&pCO2low&&wintersMatch&&rv>=0.8&&rv<=1.2){
+h+='<div class="pattern-card warning"><div class="section-title">🔴 Pattern: Pure High AG Metabolic Acidosis (HAGMA)</div>';
+h+='<p>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+' (<strong>0.8–1.2 = Pure HAGMA</strong>). The bicarbonate drop matches the AG rise — <strong>no second metabolic process.</strong> Respiratory compensation is <strong>appropriate</strong> (actual pCO₂ '+fmt(pCO2,0)+' ≈ expected '+fmt(winters,0)+' mmHg).</p>';
+h+='<p><strong>GOLD MARKR Differential:</strong> Glycols, Oxoproline, L-Lactate, D-Lactate, Methanol, Aspirin, Renal failure, Rhabdomyolysis, Ketoacidosis</p>';
+if(severeAcidemia){h+='<div class="section-title">🚨 Severe Acidemia — pH '+fmt(pH,2)+'</div><p><strong>This is a medical emergency.</strong></p><ul><li><strong>STAT workup:</strong> Glucose, β‑OHB, lactate, serum osmolality, salicylate level, renal function, CK</li><li><strong>If DKA:</strong> Insulin drip. IVF: initial saline then balanced crystalloid. <strong>K⁺ will crash with insulin</strong> — start replacement when K⁺ < 5.0.</li>';if(pCO2<28)h+='<li><strong>⚠️ Kussmaul breathing:</strong> <strong>Do NOT sedate</strong> — loss of respiratory drive → pH crash.</li>';h+='</ul>';}
+h+='</div>';
+
+// HAGMA + Metabolic Alkalosis (ratio 1.2-2.0)
+}else if(pHlow&&HCO3low&&AGelevated&&rv>1.2&&rv<=2.0){
+const expHCO3=24-deltaAG;
+h+='<div class="pattern-card warning"><div class="section-title">⚠️ Pattern: HAGMA + Metabolic Alkalosis</div>';
+h+='<p><strong>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+' (1.2–2.0) → HAGMA + CONCURRENT METABOLIC ALKALOSIS.</strong></p>';
+h+='<p>The bicarbonate is <strong>higher than expected</strong> for the AG rise. A metabolic alkalosis is adding HCO₃⁻ back.</p>';
+h+='<p><strong>Expected HCO₃⁻ for pure HAGMA:</strong> '+fmt(expHCO3,0)+' mmol/L. <strong>Actual:</strong> '+fmt(HCO3,0)+' mmol/L → <strong>'+fmt(HCO3-expHCO3,0)+' mmol/L HIGHER.</strong></p>';
+
+const metAlkComp = 0.7 * HCO3 + 20;
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Compensation Check for Metabolic Alkalosis Component</div>';
+h+='<p>Expected pCO₂ for metabolic alkalosis: <strong>'+fmt(metAlkComp,0)+' ± 2 mmHg</strong> (using 0.7×HCO₃ + 20).<br>';
+h+='Actual pCO₂: <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+if (Math.abs(pCO2 - metAlkComp) <= 2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate respiratory compensation</span></p>';
+} else if (pCO2 > metAlkComp + 2) {
+h+='<span style="color:#b03a2e">⚠️ pCO₂ higher than expected → concurrent respiratory acidosis?</span></p>';
+} else {
+h+='<span style="color:#b03a2e">⚠️ pCO₂ lower than expected → concurrent respiratory alkalosis?</span></p>';
+}
+
+h+='<ul><li><strong>Alkalosis source:</strong> '+(hypochloremic?'Vomiting, diuretics, NG suction.':'Consider alkali ingestion or post-hypercapnic state.')+'</li><li><strong>⚠️ Correcting alkalosis will drop pH.</strong> Monitor ABGs.</li></ul></div>';
+
+// STRONGLY HAGMA + Metabolic Alkalosis (ratio > 2.0 or infinity)
+}else if(pHlow&&HCO3low&&AGelevated&&(rv>2.0||isInf)){
+const expHCO3=24-deltaAG;
+h+='<div class="pattern-card critical"><div class="section-title">🚨 Pattern: STRONGLY Suggests HAGMA + SIGNIFICANT Metabolic Alkalosis</div>';
+h+='<p><strong>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+' (> 2.0) → STRONGLY suggests HAGMA + SIGNIFICANT Metabolic Alkalosis.</strong></p>';
+h+='<p>The bicarbonate has barely dropped despite a <strong>massive</strong> rise in anion gap. A <strong>profound metabolic alkalosis</strong> is nearly completely masking the HAGMA.</p>';
+h+='<p><strong>Expected HCO₃⁻ for pure HAGMA:</strong> '+fmt(expHCO3,0)+' mmol/L. <strong>Actual:</strong> '+fmt(HCO3,0)+' mmol/L → <strong>'+fmt(HCO3-expHCO3,0)+' mmol/L HIGHER!</strong></p>';
+
+const metAlkComp2 = 0.7 * HCO3 + 20;
+h+='<div class="section-title" style="color:#b03a2e">🫁 Compensation Analysis</div>';
+h+='<p>For the elevated bicarbonate, expected pCO₂ = <strong>'+fmt(metAlkComp2,0)+' ± 2 mmHg</strong> (0.7×HCO₃ + 20).<br>';
+h+='Actual pCO₂ = <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+if (pCO2 > metAlkComp2 + 2) {
+h+='<span style="color:#b03a2e">⚠️ pCO₂ is HIGHER than expected — possible concurrent respiratory acidosis</span></p>';
+} else if (Math.abs(pCO2 - metAlkComp2) <= 2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate compensation</span></p>';
+} else {
+h+='<span style="color:#d48c2c">⚠️ pCO₂ is lower — possible concurrent respiratory alkalosis</span></p>';
+}
+
+if(hypochloremic)h+='<p><strong>🔍 Severe hypochloremia (Na−Cl = '+fmt(naCl,0)+') confirms gastric HCl loss or diuretics.</strong></p>';
+h+='<ul><li><strong>🚨 DANGER:</strong> Correcting alkalosis → catastrophic pH drop! Give saline SLOWLY. Monitor ABGs q30-60min.</li><li><strong>Treat the HAGMA cause FIRST.</strong> The alkalosis is currently LIFE-SAVING.</li></ul></div>';
+
+// Mixed NAGMA + HAGMA
+}else if(pHlow&&HCO3low&&AGelevated&&hyperchloremic&&rv<0.8){
+h+='<div class="pattern-card critical"><div class="section-title">🔴 Pattern: Mixed NAGMA + HAGMA</div>';
+h+='<p>ΔAG/ΔHCO₃ = '+fmtRatio(rv)+' (<strong>0.4–0.8 = Mixed NAGMA+HAGMA</strong>) with hyperchloremia. <strong>Both metabolic acidoses present.</strong></p>';
+h+='<p><strong>Breakdown:</strong> Total HCO₃⁻ loss = '+fmt(deltaHCO3,0)+' mmol/L. HAGMA ≈ '+fmt(deltaAG,0)+' mmol/L. NAGMA ≈ '+fmt(Math.abs(deltaDiff),0)+' mmol/L.</p>';
+
+const expectedPureHCO3_Mixed = 24 - deltaAG;
+const nagmaComponentHCO3 = expectedPureHCO3_Mixed - HCO3;
+
+if (nagmaComponentHCO3 < 6 && nagmaComponentHCO3 > 0) {
+h+='<div class="section-title" style="color:#d48c2c">⚠️ NAGMA Component May Be Underestimated</div>';
+h+='<p>The NAGMA component only accounts for ~'+fmt(nagmaComponentHCO3,1)+' mEq/L of bicarbonate drop. ';
+h+='In pure NAGMA, bicarbonate typically drops to <strong>12–14 mEq/L</strong> (a drop of 10–12 from normal). ';
+h+='<strong>Consider whether a concurrent metabolic alkalosis is masking a deeper NAGMA.</strong></p>';
+h+='<ul>';
+h+='<li>If patient has vomiting, NG suction, or diuretic use → suspect <strong>triple disorder</strong> (HAGMA + NAGMA + metabolic alkalosis)</li>';
+h+='<li>The "true" bicarbonate deficit may be much larger than apparent</li>';
+h+='</ul>';
+}
+
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Respiratory Compensation</div>';
+h+='<p>Expected pCO₂ (Winter\'s): <strong>'+fmt(winters,0)+' ± 2 mmHg</strong>. Actual: <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+if (Math.abs(pCO2 - winters) <= 2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate</span></p>';
+} else if (pCO2 > winters + 2) {
+h+='<span style="color:#b03a2e">⚠️ Higher than expected — concurrent respiratory acidosis?</span></p>';
+} else {
+h+='<span style="color:#b03a2e">⚠️ Lower than expected — concurrent respiratory alkalosis?</span></p>';
+}
+
+h+='<ul><li><strong>Classic scenario:</strong> DKA + saline or diarrhea.</li><li><strong>Switch IVF to balanced crystalloid.</strong></li></ul></div>';
+
+// Masked HAGMA
+}else if(pHnormal&&HCO3normal&&AGelevated&&hypochloremic){
+const unmaskedHCO3=24-deltaAG,unmaskedPH=6.1+Math.log10(Math.max(1,unmaskedHCO3)/(0.03*Math.max(10,pCO2)));
+h+='<div class="pattern-card critical"><div class="section-title">🎭 Pattern: MASKED HAGMA (ΔAG/ΔHCO₃ → ∞)</div>';
+h+='<p><strong>HCO₃⁻ is perfectly normal despite elevated AG.</strong> Metabolic alkalosis EXACTLY counterbalances HAGMA.</p>';
+h+='<p><strong>If alkalosis corrected:</strong> HCO₃⁻ → ~'+fmt(unmaskedHCO3,0)+' and pH → ~'+fmt(unmaskedPH,2)+'.</p>';
+
+const metAlkComp3 = 0.7 * HCO3 + 20;
+h+='<div class="section-title" style="color:#b03a2e">🫁 Compensation Analysis</div>';
+h+='<p>Expected pCO₂ if purely metabolic alkalosis: <strong>'+fmt(metAlkComp3,0)+' ± 2 mmHg</strong>.<br>';
+h+='Actual pCO₂: <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+if (pCO2 > metAlkComp3 + 2) {
+h+='<span style="color:#b03a2e">⚠️ Higher — possible respiratory acidosis</span></p>';
+} else if (Math.abs(pCO2 - metAlkComp3) <= 2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate for alkalosis component</span></p>';
+} else {
+h+='<span style="color:#d48c2c">⚠️ Lower — possible respiratory alkalosis</span></p>';
+}
+
+h+='<ul><li><strong>⚠️ DO NOT give aggressive saline.</strong></li></ul></div>';
+
+// Metabolic Alkalosis (primary)
+}else if(pHhigh&&HCO3high&&pCO2high){
+const metAlkExpected = 0.7 * HCO3 + 20;
+const metAlkExpected2 = HCO3 + 15;
+h+='<div class="pattern-card"><div class="section-title">⬆️ Pattern: Primary Metabolic Alkalosis</div>';
+h+='<p>pH > 7.45 with elevated HCO₃⁻ ('+fmt(HCO3,1)+' mEq/L). <strong>Primary metabolic alkalosis.</strong></p>';
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Respiratory Compensation</div>';
+h+='<p><strong>Expected pCO₂:</strong></p>';
+h+='<ul>';
+h+='<li>Method 1 (0.7×HCO₃ + 20): <strong>'+fmt(metAlkExpected,0)+' ± 2 mmHg</strong></li>';
+h+='<li>Method 2 (HCO₃ + 15): <strong>'+fmt(metAlkExpected2,0)+' ± 2 mmHg</strong></li>';
+h+='</ul>';
+h+='<p>Actual pCO₂: <strong>'+fmt(pCO2,0)+' mmHg</strong> → ';
+const match1 = Math.abs(pCO2 - metAlkExpected) <= 2;
+const match2 = Math.abs(pCO2 - metAlkExpected2) <= 2;
+if (match1 || match2) {
+h+='<span style="color:#1a7a3e">✅ Appropriate respiratory compensation</span></p>';
+} else if (pCO2 > Math.max(metAlkExpected, metAlkExpected2) + 2) {
+h+='<span style="color:#b03a2e">⚠️ pCO₂ higher than expected → concurrent respiratory acidosis</span></p>';
+} else {
+h+='<span style="color:#d48c2c">⚠️ pCO₂ lower than expected → concurrent respiratory alkalosis?</span></p>';
+}
+if (hypochloremic) h+='<p><strong>🔍 Hypochloremia (Na−Cl = '+fmt(naCl,0)+') suggests chloride-responsive alkalosis</strong> (vomiting, diuretics, NG suction).</p>';
+h+='</div>';
+
+// Respiratory Alkalosis (primary)
+}else if(pHhigh&&pCO2low){
+const deltaPCO2 = 40 - pCO2;
+const acuteHCO3 = 24 - (deltaPCO2 * 0.2);
+const chronicHCO3 = 24 - (deltaPCO2 * 0.5);
+h+='<div class="pattern-card"><div class="section-title">🟢 Pattern: Primary Respiratory Alkalosis</div>';
+h+='<p>pH > 7.45 with low pCO₂ ('+fmt(pCO2,0)+' mmHg). <strong>Primary respiratory alkalosis.</strong></p>';
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Metabolic Compensation</div>';
+h+='<p>pCO₂ decrease from normal: <strong>'+fmt(deltaPCO2,0)+' mmHg</strong></p>';
+h+='<ul>';
+h+='<li><strong>Acute:</strong> Expected HCO₃⁻ = '+fmt(acuteHCO3,1)+' mEq/L (↓ 2 mEq/L per 10 mmHg ↓ pCO₂)</li>';
+h+='<li><strong>Chronic:</strong> Expected HCO₃⁻ = '+fmt(chronicHCO3,1)+' mEq/L (↓ 5 mEq/L per 10 mmHg ↓ pCO₂)</li>';
+h+='</ul>';
+h+='<p>Actual HCO₃⁻: <strong>'+fmt(HCO3,1)+' mEq/L</strong> → ';
+const acuteMatch = Math.abs(HCO3 - acuteHCO3) <= 2;
+const chronicMatch = Math.abs(HCO3 - chronicHCO3) <= 2;
+if (acuteMatch) {
+h+='<span style="color:#1a7a3e">✅ Consistent with ACUTE respiratory alkalosis</span></p>';
+} else if (chronicMatch) {
+h+='<span style="color:#1a7a3e">✅ Consistent with CHRONIC respiratory alkalosis</span></p>';
+} else {
+h+='<span style="color:#b03a2e">⚠️ Mixed disorder likely</span></p>';
+}
+if (AGelevated) h+='<p><strong>⚠️ HAGMA also present → Salicylate toxicity!</strong> (Respiratory alkalosis + HAGMA is classic for salicylate poisoning)</p>';
+h+='</div>';
+
+// Respiratory Acidosis
+}else if(pHlow&&pCO2high){
+const deltaPCO2_respAcid = pCO2 - 40;
+const acuteHCO3_respAcid = 24 + (deltaPCO2_respAcid * 0.1);
+const chronicHCO3_respAcid = 24 + (deltaPCO2_respAcid * 0.35);
+h+='<div class="pattern-card"><div class="section-title">🟤 Pattern: Respiratory Acidosis</div>';
+h+='<p>pH < 7.35 with elevated pCO₂ ('+fmt(pCO2,0)+' mmHg). <strong>Primary respiratory acidosis.</strong></p>';
+h+='<div class="section-title" style="color:#1a5c9e">🫁 Metabolic Compensation</div>';
+h+='<p>pCO₂ increase from normal: <strong>'+fmt(deltaPCO2_respAcid,0)+' mmHg</strong></p>';
+h+='<ul>';
+h+='<li><strong>Acute:</strong> Expected HCO₃⁻ = '+fmt(acuteHCO3_respAcid,1)+' mEq/L (↑ 1 mEq/L per 10 mmHg ↑ pCO₂)</li>';
+h+='<li><strong>Chronic:</strong> Expected HCO₃⁻ = '+fmt(chronicHCO3_respAcid,1)+' mEq/L (↑ 3.5 mEq/L per 10 mmHg ↑ pCO₂)</li>';
+h+='</ul>';
+h+='<p>Actual HCO₃⁻: <strong>'+fmt(HCO3,1)+' mEq/L</strong> → ';
+const acuteMatch_respAcid = Math.abs(HCO3 - acuteHCO3_respAcid) <= 2;
+const chronicMatch_respAcid = Math.abs(HCO3 - chronicHCO3_respAcid) <= 2;
+if (acuteMatch_respAcid) {
+h+='<span style="color:#1a7a3e">✅ Consistent with ACUTE respiratory acidosis</span></p>';
+} else if (chronicMatch_respAcid) {
+h+='<span style="color:#1a7a3e">✅ Consistent with CHRONIC respiratory acidosis</span></p>';
+} else {
+h+='<span style="color:#b03a2e">⚠️ Mixed disorder likely</span></p>';
+}
+h+='<p>Evaluate for COPD, opioids, neuromuscular disease, airway obstruction.</p></div>';
+
+// Default
+}else{h+='<div class="pattern-card"><p>This pattern requires clinical correlation. Check the compensation table above for guidance.</p></div>';}
+
+// ★ Universal Clinical Pearl — Bicarbonate Depth Analysis
+if (HCO3low && HCO3 > 14 && HCO3 <= 20) {
+const totalHCO3Drop = 24 - HCO3;
+const isAGMA = AGelevated;
+
+h+='<div class="section-title">🧠 Clinical Pearl: Bicarbonate Depth Analysis</div>';
+
+if (isAGMA) {
+const agContribution = deltaAG;
+const nonAGContribution = totalHCO3Drop - agContribution;
+
+if (nonAGContribution < 0) {
+h+='<p>🔍 The bicarbonate drop (<strong>'+fmt(totalHCO3Drop,1)+' mEq/L</strong>) is <strong>less than the AG rise</strong> ('+fmt(deltaAG,1)+' mEq/L). ';
+h+='This confirms a <strong>concurrent metabolic alkalosis</strong> is elevating the bicarbonate above expected.</p>';
+h+='<ul><li>If vomiting history: The bicarb may actually be much lower — alkalosis is masking severity</li>';
+h+='<li>Correct alkalosis cautiously — pH may drop significantly</li></ul>';
+} else if (nonAGContribution >= 0 && nonAGContribution < 4) {
+h+='<p>🔍 The non-AG component of bicarbonate drop is small (~'+fmt(nonAGContribution,1)+' mEq/L). ';
+h+='<strong>Pure NAGMA typically causes bicarbonate to reach 12–14 mEq/L</strong> (a drop of 10–12). ';
+h+='Consider whether a metabolic alkalosis is also present, especially if there is a history of vomiting or diuretic use.</p>';
+}
+} else {
+h+='<p>🔍 Bicarbonate of <strong>'+fmt(HCO3,1)+' mEq/L</strong> is only mildly reduced. ';
+h+='<strong>Pure NAGMA typically drops bicarbonate to 12–14 mEq/L.</strong> ';
+h+='If the clinical history includes vomiting, NG suction, or diuretics, suspect a concurrent metabolic alkalosis raising the bicarb. ';
+h+='The "true" bicarbonate may be significantly lower than what is measured.</p>';
+}
+}
+
+// Chloride Interpretation
+h+='<div class="section-title">🧂 Chloride Interpretation</div>';
+if(hypochloremic)h+='<p>🔹 <strong>Hypochloremic</strong> (Na−Cl = '+fmt(naCl,0)+' > 44). Chloride-responsive metabolic alkalosis. Consider vomiting, NG suction, diuretics.</p>';
+else if(hyperchloremic)h+='<p>🔹 <strong>Hyperchloremic</strong> (Na−Cl = '+fmt(naCl,0)+' < 36). Non-AG acidosis or saline infusion. Check urine AG/UOG.</p>';
+else h+='<p>🔹 Chloride normal (Na−Cl = '+fmt(naCl,0)+').</p>';
+
+// Key Management
+h+='<div class="section-title">🩺 Key Management</div>';
+if(severeAcidemia)h+='<p>🚨 <strong>pH '+fmt(pH,2)+' is severe acidemia.</strong> ICU level care. Consider ICU admission for q1-2h ABG monitoring.</p>';
+if(AGelevated)h+='<p>📋 <strong>HAGMA workup:</strong> Lactate, β‑OHB, salicylate, osmolality, renal function, CK. Consider toxic alcohol screen if osmolar gap present.</p>';
+if(isNegative)h+='<p>🚨 <strong>NEGATIVE ΔAG/ΔHCO₃ Ratio — DOMINANT Metabolic Alkalosis masking HAGMA.</strong> DO NOT aggressively correct the alkalosis. Treat the underlying HAGMA first. The alkalosis is currently protective. Correcting it will cause dangerous pH drop.</p>';
+else if(rv>2.0&&AGelevated)h+='<p>🚨 <strong>Ratio > 2.0 — STRONGLY HAGMA + Metabolic Alkalosis.</strong> Give saline SLOWLY. Monitor ABGs q30-60min. Correcting the alkalosis could cause catastrophic pH drop.</p>';
+else if(rv>1.2&&AGelevated)h+='<p>⚠️ <strong>Ratio 1.2–2.0 — HAGMA + Metabolic Alkalosis.</strong> Correcting alkalosis will drop pH. Treat underlying HAGMA first.</p>';
+if(HCO3low&&HCO3>14&&!AGelevated)h+='<p>💡 <strong>Remember:</strong> Pure NAGMA typically drops bicarb to 12-14. Bicarb of '+fmt(HCO3,1)+' suggests either early/mild NAGMA or concurrent metabolic alkalosis (e.g., vomiting + diarrhea).</p>';
+if(pHhigh&&HCO3high)h+='<p>💡 <strong>Metabolic Alkalosis:</strong> Check urine Cl⁻ to differentiate chloride-responsive (UCl < 20) from chloride-resistant (UCl > 20). Chloride-responsive: give saline. Chloride-resistant: treat underlying cause (hyperaldosteronism, Cushing\'s, etc.).</p>';
+
+return h;
+}
+
+function analyze(){
+const pH=parseFloat(phEl.value),pCO2=parseFloat(pco2El.value),HCO3=parseFloat(hco3El.value),Na=parseFloat(naEl.value),Cl=parseFloat(clEl.value),Alb=parseFloat(albuminEl.value);
+if([pH,pCO2,HCO3,Na,Cl,Alb].some(v=>isNaN(v)||v<=0)){interpBox.innerHTML='<h3>⚠️ Input Error</h3><p style="color:#b03a2e">Please ensure all fields contain positive numbers.</p>';quickResults.innerHTML='<div style="color:#6a8aaa;font-size:14px">Enter valid values and click <strong>Analyze</strong>.</div>';resultsPanel.style.display='none';urineGapSection.style.display='none';negativeRatioAlert.style.display='none';return}
+const AG=Na-(Cl+HCO3),AGcorr=AG+2.5*(4-Alb),deltaAG=AGcorr-12,deltaHCO3=24-HCO3;
+const ratio=deltaHCO3!==0?deltaAG/deltaHCO3:(deltaAG>0?Infinity:deltaAG<0?-Infinity:0);
+const naCl=Na-Cl,clNa=Cl/Na,winters=1.5*HCO3+8,deltaDiff=deltaAG-deltaHCO3;
+resultsPanel.style.display='block';
+quickResults.innerHTML=buildQuickResults(AG,AGcorr,deltaAG,deltaHCO3,ratio,naCl,clNa,winters,pH,pCO2,HCO3,Alb,deltaDiff);
+detailGrid.innerHTML=buildDetailGrid(pH,pCO2,HCO3,AG,AGcorr,ratio,naCl,clNa,winters,Alb,deltaDiff);
+
+// Show negative ratio alert if applicable
+const isNegative=ratio<0&&deltaAG>0&&deltaHCO3<0;
+if(isNegative){
+negativeRatioAlert.style.display='block';
+negativeRatioAlert.innerHTML='<div class="negative-ratio-alert"><div style="font-size:18px;font-weight:700;color:#b03a2e;margin-bottom:12px">🚨 NEGATIVE ΔAG/ΔHCO₃ RATIO DETECTED</div><p style="font-size:14px;color:#1a3a5a;line-height:1.7"><strong>ΔAG/ΔHCO₃ = '+fmtRatio(ratio)+'</strong> — This means:<br>• <strong>HAGMA IS PRESENT</strong> (ΔAG = +'+fmt(deltaAG,0)+' mEq/L)<br>• <strong>Metabolic Alkalosis is the DOMINANT metabolic process</strong> (ΔHCO₃ = '+fmt(deltaHCO3,0)+' mEq/L — HCO₃⁻ is ABOVE normal)<br>• <strong>The alkalosis is OVERWHELMING the HAGMA effect on bicarbonate</strong><br>• <strong>⚠️ DO NOT aggressively correct the alkalosis</strong> — it is masking severe HAGMA</p></div>';
+} else {
+negativeRatioAlert.style.display='none';
+}
+
+// Analyze compensation
+const comp = analyzeCompensation(pH, pCO2, HCO3);
+updateCompensationTable(comp, pH, pCO2, HCO3);
+
+let mp=10;
+if(isNegative){mp=1}
+else if(isFinite(ratio)&&ratio>=0){
+if(ratio<=0.4)mp=(ratio/0.4)*10;
+else if(ratio<=0.8)mp=10+((ratio-0.4)/0.4)*10;
+else if(ratio<=1.2)mp=20+((ratio-0.8)/0.4)*10;
+else if(ratio<=2.0)mp=30+((ratio-1.2)/0.8)*20;
+else mp=50+Math.min(50,((ratio-2.0)/3.0)*50);
+mp=Math.min(100,Math.max(2,mp));
+}else if(ratio>0&&!isFinite(ratio)){mp=98}else if(ratio<0){mp=1}
+ratioMarker.style.left=mp+'%';ratioBarWrap.style.display='block';
+
+interpBox.innerHTML=getPatternInterpretation(pH,pCO2,HCO3,AG,AGcorr,deltaAG,deltaHCO3,ratio,naCl,clNa,winters,deltaDiff,Alb,comp);
+urineGapSection.innerHTML=buildUrineGapCalculator(pH,HCO3,AGcorr,naCl);
+
+// Reset all highlights
+[ddRowNeg,ddRow1,ddRow2,ddRow3,ddRow4,ddRow5].forEach(r=>{if(r)r.classList.remove('highlight-row')});
+[pRowNeg,pRow1,pRow2,pRow3,pRow4,pRow5,pRow6].forEach(r=>{if(r)r.classList.remove('highlight-row')});
+
+let hid=null,pid=null,rt='',rd=fmtRatio(ratio);
+if(isNegative){rt='← <strong>'+rd+'</strong> → HAGMA + DOMINANT Metabolic Alkalosis';hid='ddRowNeg';pid='pRowNeg'}
+else if(AGcorr<=12&&HCO3<22){rt='← <strong>'+rd+'</strong> → Pure NAGMA';hid='ddRow1';pid='pRow1'}
+else if(!isFinite(ratio)&&deltaAG>0&&deltaHCO3===0){rt='← <strong>∞</strong> → HAGMA + Metabolic Alkalosis (HCO₃⁻ normal)';hid='ddRow5';pid='pRow6'}
+else if(ratio>=0&&ratio<0.4){rt='← <strong>'+rd+'</strong> → Pure NAGMA';hid='ddRow1';pid='pRow1'}
+else if(ratio<=0.8){rt='← <strong>'+rd+'</strong> → Mixed NAGMA + HAGMA';hid='ddRow2';pid='pRow2'}
+else if(ratio<=1.2){rt='← <strong>'+rd+'</strong> → Pure HAGMA';hid='ddRow3';pid='pRow3'}
+else if(ratio<=2.0){rt='← <strong>'+rd+'</strong> → HAGMA + Metabolic Alkalosis';hid='ddRow4';pid='pRow4'}
+else if(isFinite(ratio)&&ratio>2.0){rt='← <strong>'+rd+'</strong> → STRONGLY HAGMA + Metabolic Alkalosis';hid='ddRow5';pid='pRow5'}
+else{rt='← Ratio: '+rd+' (correlate clinically)'}
+ddCurrentRow.innerHTML='<td colspan="2">'+rt+'</td>';
+pCurrentRow.innerHTML='<td colspan="3" style="text-align:center">'+rt+'</td>';
+if(hid)$(hid).classList.add('highlight-row');
+if(pid)$(pid).classList.add('highlight-row');
+}
+
+function resetAll(){phEl.value='7.35';pco2El.value='40';hco3El.value='24';naEl.value='140';clEl.value='104';albuminEl.value='4.0';quickResults.innerHTML='<div style="color:#6a8aaa;font-size:14px">Enter values and click <strong>Analyze</strong>.</div>';resultsPanel.style.display='none';detailGrid.innerHTML='';interpBox.innerHTML='<h3>🧠 Clinical Interpretation</h3><p style="color:#6a8aaa">Click <strong>Analyze</strong>.</p>';urineGapSection.style.display='none';urineGapSection.innerHTML='';negativeRatioAlert.style.display='none';ddCurrentRow.innerHTML='<td colspan="2">← Your result will appear here</td>';pCurrentRow.innerHTML='<td colspan="3" style="text-align:center">← Your result will appear here</td>';[ddRowNeg,ddRow1,ddRow2,ddRow3,ddRow4,ddRow5,pRowNeg,pRow1,pRow2,pRow3,pRow4,pRow5,pRow6].forEach(r=>{if(r)r.classList.remove('highlight-row')});ratioMarker.style.left='20%';
+[compMetAcidVal,compMetAlkVal,compRespAcidAcuteVal,compRespAcidChronicVal,compRespAlkAcuteVal,compRespAlkChronicVal].forEach(el=>{if(el)el.innerHTML='—'});
+[compMetAcidAssess,compMetAlkAssess,compRespAcidAcuteAssess,compRespAcidChronicAssess,compRespAlkAcuteAssess,compRespAlkChronicAssess].forEach(el=>{if(el){el.innerHTML='—';el.parentElement.style.background=''}});
+}
+function loadDKA(){phEl.value='7.25';pco2El.value='28';hco3El.value='12';naEl.value='136';clEl.value='100';albuminEl.value='4.0';analyze()}
+function loadMixed(){phEl.value='7.20';pco2El.value='25';hco3El.value='10';naEl.value='140';clEl.value='110';albuminEl.value='4.0';analyze()}
+function loadNAGMA(){phEl.value='7.32';pco2El.value='35';hco3El.value='18';naEl.value='135';clEl.value='115';albuminEl.value='4.0';analyze()}
+function loadMasked(){phEl.value='7.40';pco2El.value='40';hco3El.value='24';naEl.value='138';clEl.value='96';albuminEl.value='4.0';analyze()}
+function loadRespAlk(){phEl.value='7.48';pco2El.value='25';hco3El.value='22';naEl.value='138';clEl.value='104';albuminEl.value='4.0';analyze()}
+function loadMetAlk(){phEl.value='7.50';pco2El.value='48';hco3El.value='32';naEl.value='138';clEl.value='96';albuminEl.value='4.0';analyze()}
+function loadNegRatio(){phEl.value='7.46';pco2El.value='46';hco3El.value='28';naEl.value='138';clEl.value='94';albuminEl.value='4.0';analyze()}
+analyzeBtn.addEventListener('click',analyze);resetBtn.addEventListener('click',resetAll);
+exampleDKA.addEventListener('click',loadDKA);exampleMixed.addEventListener('click',loadMixed);
+exampleNAGMA.addEventListener('click',loadNAGMA);exampleMasked.addEventListener('click',loadMasked);
+exampleRespAlk.addEventListener('click',loadRespAlk);exampleMetAlk.addEventListener('click',loadMetAlk);
+exampleNegRatio.addEventListener('click',loadNegRatio);
+document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')analyze()}));
+window.addEventListener('DOMContentLoaded',()=>{phEl.value='7.38';pco2El.value='40';hco3El.value='20';naEl.value='138';clEl.value='100';albuminEl.value='4.0';analyze()});
+})();
+</script>
+
+</body>
+</html>
